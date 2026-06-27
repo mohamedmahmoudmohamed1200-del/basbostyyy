@@ -1,0 +1,872 @@
+/* ==========================================================================
+   GLOBAL DESIGN VARIABLES & RESET
+   ========================================================================== */
+:root {
+    --bg-dark: #0a050d;
+    --primary-pink: #ffb7c5;
+    --rose-gold: #b76e79;
+    --soft-purple: #d8b4f8;
+    --warm-gold: #f3e5ab;
+    --luxury-white: #fffafa;
+    --glass-bg: rgba(255, 250, 250, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.15);
+    --font-luxury: 'Playfair Display', serif;
+    --font-modern: 'Montserrat', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-dark);
+    overflow-x: hidden;
+}
+
+body {
+    font-family: var(--font-modern);
+    color: var(--luxury-white);
+    background-color: var(--bg-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Custom Scrollbar for Luxury Web Feel */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-dark);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--rose-gold);
+    border-radius: 10px;
+}
+
+/* ==========================================================================
+   CANVAS LAYER & UTILITY BACKGROUNDS
+   ========================================================================== */
+#global-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    pointer-events: none; /* Let clicks pass through to UI layers */
+}
+
+.glassmorphism {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* ==========================================================================
+   1. CINEMATIC LANDING INTRO ANIMATION
+   ========================================================================== */
+.intro-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: var(--bg-dark);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 1.5s cubic-bezier(0.25, 1, 0.5, 1), visibility 1.5s;
+}
+
+.stars-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px);
+    background-size: 550px 550px, 350px 350px;
+    background-position: 0 0, 40px 60px;
+    opacity: 0.4;
+    animation: slowPanStars 120s linear infinite;
+}
+
+@keyframes slowPanStars {
+    from { background-position: 0 0, 40px 60px; }
+    to { background-position: 550px 1100px, 390px 1160px; }
+}
+
+.intro-text-container {
+    text-align: center;
+    position: relative;
+    width: 90%;
+    max-width: 800px;
+}
+
+.intro-text {
+    font-family: var(--font-luxury);
+    font-weight: 400;
+    font-size: 3rem;
+    color: var(--primary-pink);
+    text-shadow: 0 0 20px rgba(255, 183, 197, 0.6);
+    position: absolute;
+    width: 100%;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%) scale(0.95);
+    opacity: 0;
+    filter: blur(10px);
+}
+
+/* Precise Sequential Timeline Transitions managed by JS classes or timed delays */
+.intro-text.phase-1 { animation: cinematicSequence 4s forwards 0.5s; }
+.intro-text.phase-2 { animation: cinematicSequence 4s forwards 4.5s; }
+.intro-text.phase-3 { animation: cinematicSequence 4s forwards 8.5s; }
+
+@keyframes cinematicSequence {
+    0% { opacity: 0; filter: blur(10px); transform: translateY(-50%) scale(0.95); }
+    15% { opacity: 1; filter: blur(0px); transform: translateY(-50%) scale(1); }
+    85% { opacity: 1; filter: blur(0px); transform: translateY(-50%) scale(1.02); }
+    100% { opacity: 0; filter: blur(10px); transform: translateY(-50%) scale(1.05); }
+}
+
+.hidden-btn {
+    position: absolute;
+    bottom: 15%;
+    background: transparent;
+    border: 1px solid var(--primary-pink);
+    color: var(--luxury-white);
+    padding: 14px 32px;
+    font-family: var(--font-modern);
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 30px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+    transition: all 1s ease 12.5s; /* Appears smoothly after all animations complete */
+    z-index: 10000;
+}
+
+.intro-layer.ready .hidden-btn {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    box-shadow: 0 0 15px rgba(255, 183, 197, 0.3);
+}
+
+.hidden-btn:hover {
+    background: var(--primary-pink);
+    color: var(--bg-dark);
+    box-shadow: 0 0 25px var(--primary-pink);
+}
+
+/* Exit trigger state */
+.intro-layer.fade-out {
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* ==========================================================================
+   MAIN SYSTEM STRUCTURE & INTERACTIVE CONTROL
+   ========================================================================== */
+.fade-in-content {
+    opacity: 1;
+    transition: opacity 2s ease;
+    position: relative;
+    z-index: 2;
+}
+
+.fade-in-content.hidden {
+    opacity: 0;
+    pointer-events: none;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.scroll-section {
+    min-height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    padding: 60px 20px;
+    box-sizing: border-box;
+}
+
+/* Music Control Floating Button */
+.audio-control {
+    position: fixed;
+    top: 30px;
+    right: 30px;
+    z-index: 999;
+    background: rgba(10, 5, 13, 0.7);
+    border: 1px solid var(--glass-border);
+    padding: 10px 20px;
+    border-radius: 40px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: all 0.3s;
+}
+.audio-control:hover {
+    border-color: var(--primary-pink);
+    box-shadow: 0 0 15px rgba(255, 183, 197, 0.4);
+}
+
+/* Typography styles */
+.premium-subtitle {
+    font-family: var(--font-luxury);
+    font-size: 2.5rem;
+    font-weight: 400;
+    color: var(--primary-pink);
+    text-shadow: 0 0 15px rgba(255, 183, 197, 0.4);
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.premium-heading {
+    font-family: var(--font-luxury);
+    font-size: 3rem;
+    color: var(--luxury-white);
+    margin-bottom: 40px;
+    text-shadow: 0 0 20px rgba(255,255,255,0.2);
+    text-align: center;
+}
+
+.interactive-hint {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-top: 30px;
+    animation: structuralPulse 2s infinite ease-in-out;
+}
+
+@keyframes structuralPulse {
+    0%, 100% { opacity: 0.3; transform: scale(0.98); }
+    50% { opacity: 0.7; transform: scale(1); }
+}
+
+/* ==========================================================================
+   2. MAIN CELEBRATION SECTION (3D FLOATING CAKE)
+   ========================================================================== */
+.cake-viewport {
+    perspective: 1000px;
+    width: 300px;
+    height: 350px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+}
+
+.cake-container {
+    position: relative;
+    width: 200px;
+    transform-style: preserve-3d;
+    animation: elegantFloat 5s ease-in-out infinite;
+    cursor: pointer;
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes elegantFloat {
+    0%, 100% { transform: translateY(0) rotateY(0deg); }
+    50% { transform: translateY(-15px) rotateY(5deg); }
+}
+
+.cake-container.zoom-activated {
+    transform: scale(1.25) rotateY(360deg);
+    animation: structuralVibrate 0.15s linear infinite;
+}
+
+@keyframes structuralVibrate {
+    0% { transform: scale(1.2) translate(2px, 1px); }
+    50% { transform: scale(1.2) translate(-1px, -2px); }
+    100% { transform: scale(1.2) translate(1px, 2px); }
+}
+
+/* Candle Mechanics */
+.candle {
+    position: absolute;
+    left: 50%;
+    top: -55px;
+    transform: translateX(-50%);
+    z-index: 10;
+}
+
+.wax-body {
+    width: 12px;
+    height: 50px;
+    background: linear-gradient(to right, var(--warm-gold), #fff, var(--warm-gold));
+    border-radius: 4px;
+}
+
+.wick {
+    width: 2px;
+    height: 8px;
+    background: #444;
+    margin: 0 auto;
+}
+
+.flame {
+    width: 12px;
+    height: 24px;
+    background: radial-gradient(ellipse at bottom, #ffeb3b 0%, #ff5722 70%, transparent 100%);
+    border-radius: 50% 50% 20% 20%;
+    margin: 0 auto;
+    position: relative;
+    top: -4px;
+    box-shadow: 0 0 20px #ff9800, 0 0 40px #ff5722;
+    animation: naturalFlame 1.2s ease-in-out infinite alternate;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.flame.unlit {
+    opacity: 0;
+    transform: scale(0);
+}
+
+@keyframes naturalFlame {
+    0% { transform: rotate(-2deg) scaleX(0.9); border-radius: 50% 50% 20% 20%; }
+    100% { transform: rotate(3deg) scaleX(1.05); border-radius: 51% 49% 21% 19%; }
+}
+
+.smoke {
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    width: 4px;
+    height: 15px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    filter: blur(2px);
+    opacity: 0;
+    transform: translateX(-50%);
+}
+
+.flame.extinguished .smoke {
+    animation: smokeRise 1.5s ease-out forwards;
+}
+
+@keyframes smokeRise {
+    0% { opacity: 0.6; transform: translate(-50%, 0) scale(1); filter: blur(1px); }
+    100% { opacity: 0; transform: translate(-30%, -30px) scale(2); filter: blur(4px); }
+}
+
+/* Cake Structural Design Layers */
+.cake-layer {
+    height: 60px;
+    position: relative;
+    border-radius: 20px;
+    box-shadow: inset 0 4px 6px rgba(255,255,255,0.2), 0 6px 15px rgba(0,0,0,0.4);
+}
+
+.layer-top {
+    width: 160px;
+    margin: 0 auto;
+    background: linear-gradient(135deg, var(--primary-pink), #fd98a8);
+    z-index: 3;
+}
+
+.cream-shine {
+    position: absolute;
+    top: 4px;
+    left: 10%;
+    width: 80%;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    filter: blur(1px);
+}
+
+.frosting-drips {
+    position: absolute;
+    bottom: -10px;
+    left: 0;
+    width: 100%;
+    height: 15px;
+    background: inherit;
+    border-radius: 0 0 10px 10px;
+    clip-path: polygon(0% 0%, 100% 0%, 100% 40%, 90% 85%, 80% 40%, 65% 95%, 50% 30%, 35% 90%, 20% 50%, 10% 80%, 0% 30%);
+}
+
+.layer-middle {
+    width: 180px;
+    margin: -10px auto 0 auto;
+    background: linear-gradient(135deg, #ffffff, #f4e3e5);
+    z-index: 2;
+}
+
+.layer-bottom {
+    width: 200px;
+    margin: -10px auto 0 auto;
+    background: linear-gradient(135deg, var(--soft-purple), #b392ac);
+    z-index: 1;
+}
+
+.cake-base {
+    width: 220px;
+    height: 12px;
+    background: linear-gradient(to right, #444, var(--luxury-white), #444);
+    margin: -4px auto 0 auto;
+    border-radius: 6px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+}
+
+/* ==========================================================================
+   3. PREMIUM PHOTO GALLERY (3D POLAROIDS)
+   ========================================================================== */
+.gallery-slider-viewport {
+    width: 100%;
+    max-width: 1100px;
+    padding: 40px 0;
+    overflow: visible;
+}
+
+.gallery-track {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+
+.polaroid-card {
+    width: 260px;
+    height: 340px;
+    perspective: 1000px;
+    cursor: pointer;
+}
+
+.polaroid-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+}
+
+/* Base states & individual visual tilts */
+.polaroid-card:nth-child(1) .polaroid-inner { transform: rotate(-3deg); }
+.polaroid-card:nth-child(2) .polaroid-inner { transform: rotate(2deg); }
+.polaroid-card:nth-child(3) .polaroid-inner { transform: rotate(-1deg); }
+
+/* Premium 3D depth tilt behavior */
+.polaroid-card:hover .polaroid-inner {
+    transform: scale(1.05) translateZ(20px);
+    box-shadow: 0 15px 35px rgba(255, 183, 197, 0.25);
+}
+
+/* Trigger class for interactive flipping logic via JS */
+.polaroid-card.flipped .polaroid-inner {
+    transform: rotateY(180deg) scale(1.02);
+}
+
+.polaroid-front, .polaroid-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    padding: 16px;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+}
+
+.polaroid-front {
+    display: flex;
+    flex-direction: column;
+}
+
+.img-frame {
+    width: 100%;
+    height: 240px;
+    overflow: hidden;
+    background: #111;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+.img-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s;
+}
+
+.polaroid-card:hover .img-frame img {
+    transform: scale(1.08);
+}
+
+.polaroid-caption {
+    font-family: var(--font-luxury);
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--primary-pink);
+    margin-top: 18px;
+    text-align: center;
+}
+
+.polaroid-back {
+    transform: rotateY(180deg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, rgba(183, 110, 121, 0.2), rgba(216, 180, 248, 0.1));
+}
+
+.back-text {
+    font-family: var(--font-luxury);
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: var(--luxury-white);
+    padding: 10px;
+}
+
+/* ==========================================================================
+   4. LOVE LETTER SECTION (SCROLL ANIMATION SYSTEM)
+   ========================================================================== */
+.letter-envelope-wrapper {
+    width: 100%;
+    max-width: 750px;
+    perspective: 1200px;
+}
+
+.luxury-paper {
+    width: 100%;
+    min-height: 400px;
+    background: linear-gradient(to bottom, #fffdfa 0%, #fbf6ee 100%);
+    color: #2c2523;
+    padding: 50px 60px;
+    border-radius: 2px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    transform: translateY(40px) rotateX(15deg);
+    opacity: 0;
+    transition: transform 1.2s cubic-bezier(0.25, 1, 0.5, 1), opacity 1.2s;
+}
+
+/* Activation state via Scroll API class assignment */
+.luxury-paper.reveal-active {
+    transform: translateY(0) rotateX(0deg);
+    opacity: 1;
+}
+
+.letter-header {
+    text-align: center;
+    margin-bottom: 35px;
+    border-bottom: 1px solid rgba(183, 110, 121, 0.2);
+    padding-bottom: 15px;
+}
+
+.seal-accent {
+    font-family: var(--font-luxury);
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--rose-gold);
+}
+
+.letter-body {
+    font-family: var(--font-luxury);
+    font-size: 1.25rem;
+    line-height: 1.8;
+    min-height: 200px;
+    white-space: pre-line;
+}
+
+/* Dynamic typing pointer simulation */
+.typing-text-target::after {
+    content: '❘';
+    animation: cursorBlink 0.8s infinite;
+}
+@keyframes cursorBlink {
+    50% { opacity: 0; }
+}
+
+/* ==========================================================================
+   5. RELATIONSHIP COUNTDOWN
+   ========================================================================== */
+.counter-grid {
+    display: flex;
+    gap: 25px;
+    margin-top: 20px;
+    max-width: 900px;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.counter-card {
+    padding: 30px;
+    min-width: 160px;
+    text-align: center;
+    transition: transform 0.4s;
+}
+
+.counter-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--primary-pink);
+}
+
+.counter-number {
+    display: block;
+    font-family: var(--font-modern);
+    font-weight: 300;
+    font-size: 3.5rem;
+    color: var(--primary-pink);
+    text-shadow: 0 0 15px rgba(255, 183, 197, 0.3);
+    line-height: 1;
+}
+
+.counter-label {
+    display: block;
+    margin-top: 10px;
+    font-size: 0.75rem;
+    letter-spacing: 0.2eM;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+}
+
+.counter-caption {
+    margin-top: 25px;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.4);
+    font-style: italic;
+}
+
+/* ==========================================================================
+   6. SPECIAL SURPRISE GLOWING BUTTON
+   ========================================================================== */
+.premium-glow-btn {
+    background: transparent;
+    border: 1px solid var(--primary-pink);
+    color: var(--luxury-white);
+    padding: 20px 50px;
+    font-family: var(--font-modern);
+    font-size: 1.1rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 50px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+    box-shadow: 0 0 15px rgba(255, 183, 197, 0.2);
+}
+
+.premium-glow-btn:hover {
+    color: var(--bg-dark);
+    box-shadow: 0 0 35px rgba(255, 183, 197, 0.8), inset 0 0 20px rgba(255,255,255,0.6);
+    transform: scale(1.05);
+}
+
+/* Infinite fluid gloss reflection passing through button background */
+.premium-glow-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.4), transparent);
+    transform: skewX(-25deg);
+    transition: 0.75s;
+}
+
+.premium-glow-btn:hover::before {
+    left: 150%;
+    transition: 0.75s;
+}
+
+/* Modal Popup Window */
+.custom-popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(10,5,13,0.85);
+    z-index: 100000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s, visibility 0.5s;
+}
+
+.custom-popup-overlay.pop-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.popup-box {
+    padding: 40px 50px;
+    max-width: 500px;
+    width: 90%;
+    text-align: center;
+    transform: scale(0.85);
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.custom-popup-overlay.pop-visible .popup-box {
+    transform: scale(1);
+}
+
+.popup-message {
+    font-family: var(--font-luxury);
+    font-size: 1.5rem;
+    line-height: 1.6;
+    color: var(--primary-pink);
+    margin-bottom: 30px;
+}
+
+.close-popup-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid var(--glass-border);
+    color: white;
+    padding: 10px 24px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: background 0.3s;
+}
+.close-popup-btn:hover {
+    background: rgba(255,255,255,0.25);
+}
+
+/* ==========================================================================
+   7. FINAL SURPRISE GIFT BOX
+   ========================================================================== */
+.gift-box-container {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.gift-box {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+}
+
+.gift-box:hover {
+    transform: scale(1.05) rotateY(10deg);
+}
+
+.gift-main-box {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 110px;
+    background: linear-gradient(135deg, var(--rose-gold), #96535d);
+    border-radius: 4px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+
+.gift-lid {
+    position: absolute;
+    top: 20px;
+    left: -5px;
+    width: 150px;
+    height: 25px;
+    background: linear-gradient(135deg, #c9828d, var(--rose-gold));
+    border-radius: 3px;
+    z-index: 5;
+    box-shadow: 0 4px 5px rgba(0,0,0,0.2);
+    transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Cross Ribbon Accents */
+.gift-ribbon-v {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 120px;
+    bottom: 0;
+    background: linear-gradient(to bottom, var(--warm-gold), #dec277);
+    z-index: 2;
+}
+
+.gift-ribbon-h {
+    position: absolute;
+    top: 65px;
+    width: 140px;
+    height: 24px;
+    background: linear-gradient(to right, var(--warm-gold), #dec277);
+    z-index: 2;
+}
+
+/* Opened Interaction State Styles */
+.gift-box.opened-state .gift-lid {
+    transform: translateY(-80px) rotate(-25deg) scale(0.9);
+    opacity: 0;
+}
+
+.gift-message-popup {
+    position: absolute;
+    width: 280px;
+    text-align: center;
+    opacity: 0;
+    transform: scale(0.5) translateY(20px);
+    transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    pointer-events: none;
+}
+
+.gift-box.opened-state + .gift-message-popup {
+    opacity: 1;
+    transform: scale(1) translateY(-10px);
+}
+
+.love-forever-text {
+    font-family: var(--font-luxury);
+    font-size: 1.8rem;
+    color: var(--primary-pink);
+    text-shadow: 0 0 25px var(--primary-pink), 0 0 10px rgba(255,255,255,0.6);
+}
+
+/* ==========================================================================
+   MOBILE RESPONSIVENESS MEDIA ADJUSTMENTS
+   ========================================================================== */
+@media (max-width: 768px) {
+    .intro-text { font-size: 1.9rem; }
+    .premium-heading { font-size: 2.2rem; }
+    .premium-subtitle { font-size: 1.8rem; }
+    .luxury-paper { padding: 35px 25px; }
+    .letter-body { font-size: 1.1rem; line-height: 1.7; }
+    .counter-card { min-width: 120px; padding: 15px; }
+    .counter-number { font-size: 2.4rem; }
+    .audio-control { top: 15px; right: 15px; padding: 8px 14px; font-size: 0.7rem; }
+}

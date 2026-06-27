@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, My Princess Basmala ❤️</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght=0,400;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Ambient Audio Element -->
+    <audio id="bg-music" src="romantic-bg.mp3" loop></audio>
+
+    <!-- Canvas Layer for Global Particles & Fireworks -->
+    <canvas id="global-canvas"></canvas>
+
+    <!-- 1. CINEMATIC INTRO LANDING ANIMATION -->
+    <section id="intro-landing" class="intro-layer">
+        <div class="stars-overlay"></div>
+        <div class="intro-text-container">
+            <h1 class="intro-text phase-1">Happy Birthday ❤️</h1>
+            <h1 class="intro-text phase-2">My Beautiful Princess Basmala</h1>
+            <h1 class="intro-text phase-3">I made this just for you, Basbosty</h1>
+        </div>
+        <button id="enter-experience-btn" class="hidden-btn">Enter Your World ✨</button>
+    </section>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main id="main-experience" class="fade-in-content hidden">
+
+        <!-- Music Control Widget -->
+        <div class="audio-control" id="audio-toggle">
+            <span class="icon">🎵</span>
+            <span class="status-text">Music On</span>
+        </div>
+
+        <!-- 2. MAIN CELEBRATION SECTION (CAKE) -->
+        <section id="hero-cake-section" class="scroll-section">
+            <div class="section-title-wrap">
+                <h2 class="premium-subtitle">Make A Wish, Basbosty 🎂</h2>
+            </div>
+            
+            <div class="cake-viewport">
+                <div class="cake-container" id="birthday-cake">
+                    <div class="sparkles-container"></div>
+                    <div class="candle">
+                        <div class="flame unlit" id="candle-flame">
+                            <div class="smoke"></div>
+                        </div>
+                        <div class="wick"></div>
+                        <div class="wax-body"></div>
+                    </div>
+                    <div class="cake-layer layer-top">
+                        <div class="cream-shine"></div>
+                        <div class="frosting-drips"></div>
+                    </div>
+                    <div class="cake-layer layer-middle"></div>
+                    <div class="cake-layer layer-bottom"></div>
+                    <div class="cake-base"></div>
+                </div>
+            </div>
+            <p class="interactive-hint">Tap the cake to light the candle & celebrate ✨</p>
+        </section>
+
+        <!-- 3. PREMIUM PHOTO GALLERY -->
+        <section id="gallery-section" class="scroll-section">
+            <h2 class="premium-heading">Our Beautiful Moments</h2>
+            <div class="gallery-slider-viewport">
+                <div class="gallery-track">
+                    
+                    <div class="polaroid-card">
+                        <div class="polaroid-inner">
+                            <div class="polaroid-front">
+                                <div class="img-frame">
+                                    <img src="images/photo1.jpg" alt="Our Memory 1" onerror="this.src='https://images.unsplash.com/photo-1518199266791-5375a83190b7?q=80&w=600'">
+                                </div>
+                                <div class="polaroid-caption">Your Beautiful Smile</div>
+                            </div>
+                            <div class="polaroid-back">
+                                <p class="back-text">"This day was unforgettable, Basmala. Every second next to you feels like a dream."</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="polaroid-card">
+                        <div class="polaroid-inner">
+                            <div class="polaroid-front">
+                                <div class="img-frame">
+                                    <img src="images/photo2.jpg" alt="Our Memory 2" onerror="this.src='https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?q=80&w=600'">
+                                </div>
+                                <div class="polaroid-caption">Hand In Hand</div>
+                            </div>
+                            <div class="polaroid-back">
+                                <p class="back-text">"Holding your hand is my favorite place in the whole universe, Basbosty."</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="polaroid-card">
+                        <div class="polaroid-inner">
+                            <div class="polaroid-front">
+                                <div class="img-frame">
+                                    <img src="images/photo3.jpg" alt="Our Memory 3" onerror="this.src='https://images.unsplash.com/photo-1494972308805-463bc619d34e?q=80&w=600'">
+                                </div>
+                                <div class="polaroid-caption">Forever & Always</div>
+                            </div>
+                            <div class="polaroid-back">
+                                <p class="back-text">"To many more adventures, laughs, and pure happiness together, my love."</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <p class="interactive-hint">Hover to lean • Click to flip the memories</p>
+        </section>
+
+        <!-- 4. LOVE LETTER SECTION -->
+        <section id="letter-section" class="scroll-section">
+            <div class="letter-envelope-wrapper">
+                <div class="luxury-paper" id="scroll-trigger-letter">
+                    <div class="letter-header">
+                        <span class="seal-accent">✨ My Princess Basmala ✨</span>
+                    </div>
+                    <div class="letter-body">
+                        <p id="typing-love-letter" class="typing-text-target"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. RELATIONSHIP COUNTDOWN -->
+        <section id="countdown-section" class="scroll-section">
+            <h2 class="premium-subtitle">Every Second With You, Basbosty</h2>
+            <div class="counter-grid">
+                <div class="counter-card glassmorphism">
+                    <span class="counter-number" id="count-days">00</span>
+                    <span class="counter-label">Days</span>
+                </div>
+                <div class="counter-card glassmorphism">
+                    <span class="counter-number" id="count-hours">00</span>
+                    <span class="counter-label">Hours</span>
+                </div>
+                <div class="counter-card glassmorphism">
+                    <span class="counter-number" id="count-minutes">00</span>
+                    <span class="counter-label">Minutes</span>
+                </div>
+                <div class="counter-card glassmorphism">
+                    <span class="counter-number" id="count-seconds">00</span>
+                    <span class="counter-label">Seconds</span>
+                </div>
+            </div>
+            <p class="counter-caption">Since the beautiful moment our journey truly started (5/6/2026).</p>
+        </section>
+
+        <!-- 6. SPECIAL SURPRISE INTERACTION BUTTON -->
+        <section id="special-action-section" class="scroll-section">
+            <div class="interactive-hub">
+                <button id="glowing-surprise-btn" class="premium-glow-btn">Click Me ❤️</button>
+            </div>
+        </section>
+
+        <!-- 7. FINAL SURPRISE GIFT BOX -->
+        <section id="gift-box-section" class="scroll-section">
+            <div class="gift-box-container">
+                <div class="gift-box" id="interactive-gift">
+                    <div class="gift-lid"></div>
+                    <div class="gift-ribbon-v"></div>
+                    <div class="gift-ribbon-h"></div>
+                    <div class="gift-main-box"></div>
+                </div>
+                <div class="gift-message-popup" id="gift-reveal-message">
+                    <h3 class="love-forever-text">I Love You Forever, Basmala ❤️</h3>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Micro-Modal Dynamic Pop-Up -->
+    <div class="custom-popup-overlay" id="popup-modal">
+        <div class="popup-box glassmorphism">
+            <p class="popup-message">You're the best thing that ever happened to me, Basbosty ❤️</p>
+            <button class="close-popup-btn" id="close-modal">Close</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
